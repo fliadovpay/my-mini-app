@@ -4,30 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>danekhvh // Danek Narko</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- Кастомный прицел -->
   <div class="custom-cursor" id="cursor"></div>
   <div class="cursor-ring" id="cursor-ring"></div>
 
-  <!-- Экран входа -->
   <div id="enter-screen">
-    <div class="enter-glitch" data-text="[ CLICK TO ENTER ]">[ CLICK TO ENTER ]</div>
+    <div class="enter-glitch">[ CLICK TO ENTER ]</div>
     <div class="enter-sub">INITIALIZING OSINT & HVH INTERFACE...</div>
   </div>
 
-  <!-- Фон и эффекты -->
   <div class="bg-scene" id="bg-scene"></div>
   <div class="grid-overlay"></div>
   <div class="vignette"></div>
   <canvas id="particles"></canvas>
 
-  <!-- Верхняя капсула с эквалайзером звука -->
   <button class="top-pill" id="audio-toggle" title="Включить / выключить эмбиент">
     <div class="eq-bars" id="eq-bars">
       <span></span><span></span><span></span><span></span>
@@ -37,10 +30,8 @@
 
   <main class="profile-wrapper">
     <div class="liquid-card" id="card">
-      <div class="card-border-glow"></div>
       <div class="radar-sweep"></div>
 
-      <!-- Улучшенное око с лучами-молниями -->
       <div class="eye-container" id="eye-container">
         <svg class="eye-rays" viewBox="0 0 120 120" fill="none">
           <circle cx="60" cy="60" r="44" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="2 6"/>
@@ -60,19 +51,16 @@
         </div>
       </div>
 
-      <!-- Хромированный готический ник -->
       <div class="name-block">
-        <h1 class="username" data-text="danekhvh">danekhvh</h1>
+        <h1 class="username">danekhvh</h1>
         <div class="realname">✦ DANEK NARKO ✦</div>
       </div>
 
-      <!-- Терминал-био -->
       <div class="bio-terminal">
         <span class="prompt">&gt;_</span>
         <span id="typewriter"></span><span class="cursor-blink"></span>
       </div>
 
-      <!-- Премиум Discord/Status плашка -->
       <div class="discord-box">
         <div class="status-avatar">
           <span>DN</span>
@@ -87,7 +75,6 @@
         </div>
       </div>
 
-      <!-- Стеклянные теги -->
       <div class="tags">
         <span class="tag">⚡ HvH Legacy</span>
         <span class="tag">👁️ OSINT</span>
@@ -95,7 +82,6 @@
         <span class="tag">🌐 Open-Source</span>
       </div>
 
-      <!-- Кнопки соцсетей -->
       <div class="links">
         <a href="https://t.me" target="_blank" class="link-btn" title="Telegram">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
@@ -111,13 +97,12 @@
         </a>
       </div>
 
-      <!-- Нижняя панель -->
       <div class="footer-meta">
         <div class="views">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           <span>1,337</span>
         </div>
-        <div class="coords" id="coords">LAT 52.72 // LON 41.45</div>
+        <div class="coords">LAT 52.72 // LON 41.45</div>
         <span>UID #001</span>
       </div>
 
