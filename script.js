@@ -1,53 +1,128 @@
-// 1. Экран входа
-const enterScreen = document.getElementById('enter-screen');
-enterScreen.addEventListener('click', () => {
-  enterScreen.classList.add('hidden');
-});
+let audioCtx = null;
+let masterGain = null;
+let isPlaying = false;
 
-// 2. Слежение глаза за курсором и 3D-эффект карточки
+function initAmbientAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+  masterGain.connect(audioCtx.destination);
+
+  const freqs = [55, 82.41, 110, 164.81];
+  freqs.forEach((f, idx) => {
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(260, audioCtx.currentTime);
+
+    osc.connect(filter);
+    filter.connect(masterGain);
+    osc.start();
+  });
+  isPlaying = true;
+}
+
+const audioToggle = document.getElementById('audio-toggle');
+const audioLabel = document.getElementById('audio-label');
+const eqBars = document.getElementById('eq-bars');
+
+if (audioToggle) {
+  audioToggle.addEventListener('click', () => {
+    if (!audioCtx) {
+      initAmbientAudio();
+      return;
+    }
+    if (isPlaying) {
+      masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+      audioLabel.textContent = 'AMBIENT: OFF';
+      eqBars.classList.add('paused');
+      isPlaying = false;
+    } else {
+      masterGain.gain.setTargetAtTime(0.08, audioCtx.currentTime, 0.2);
+      audioLabel.textContent = 'AMBIENT: ON';
+      eqBars.classList.remove('paused');
+      isPlaying = true;
+    }
+  });
+}
+
+const enterScreen = document.getElementById('enter-screen');
+if (enterScreen) {
+  enterScreen.addEventListener('click', () => {
+    enterScreen.classList.add('hidden');
+    initAmbientAudio();
+  });
+}
+
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
 const eyeContainer = document.getElementById('eye-container');
 const pupil = document.getElementById('pupil');
 const card = document.getElementById('card');
 const bgScene = document.getElementById('bg-scene');
+
+const trailParticles = [];
 
 document.addEventListener('mousemove', (e) => {
   const { clientX, clientY } = e;
   const winW = window.innerWidth;
   const winH = window.innerHeight;
 
-  const rect = eyeContainer.getBoundingClientRect();
-  const eyeCenterX = rect.left + rect.width / 2;
-  const eyeCenterY = rect.top + rect.height / 2;
+  if (cursor && cursorRing) {
+    cursor.style.left = `${clientX}px`;
+    cursor.style.top = `${clientY}px`;
+    cursorRing.style.left = `${clientX}px`;
+    cursorRing.style.top = `${clientY}px`;
+  }
 
-  const angle = Math.atan2(clientY - eyeCenterY, clientX - eyeCenterX);
-  const distance = Math.min(11, Math.hypot(clientX - eyeCenterX, clientY - eyeCenterY) / 18);
+  if (Math.random() > 0.35) {
+    trailParticles.push({
+      x: clientX,
+      y: clientY,
+      r: Math.random() * 1.8 + 0.5,
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: (Math.random() - 0.5) * 1.2 + 0.4,
+      alpha: 0.9
+    });
+  }
 
-  const moveX = Math.cos(angle) * distance;
-  const moveY = Math.sin(angle) * distance * 0.55;
-  pupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
+  if (eyeContainer && pupil) {
+    const rect = eyeContainer.getBoundingClientRect();
+    const eyeCenterX = rect.left + rect.width / 2;
+    const eyeCenterY = rect.top + rect.height / 2;
+    const angle = Math.atan2(clientY - eyeCenterY, clientX - eyeCenterX);
+    const distance = Math.min(13, Math.hypot(clientX - eyeCenterX, clientY - eyeCenterY) / 16);
 
-  const cardRect = card.getBoundingClientRect();
-  const relX = ((clientX - cardRect.left) / cardRect.width) * 100;
-  const relY = ((clientY - cardRect.top) / cardRect.height) * 100;
-  card.style.setProperty('--mx', `${relX}%`);
-  card.style.setProperty('--my', `${relY}%`);
+    const moveX = Math.cos(angle) * distance;
+    const moveY = Math.sin(angle) * distance * 0.52;
+    pupil.style.transform = `translate(${moveX}px, ${moveY}px)`;
+  }
 
-  const normX = (clientX / winW - 0.5) * 2;
-  const normY = (clientY / winH - 0.5) * 2;
-  card.style.transform = `rotateY(${normX * 5}deg) rotateX(${-normY * 5}deg)`;
-  bgScene.style.transform = `translate(${-normX * 10}px, ${-normY * 10}px) scale(1.04)`;
+  if (card) {
+    const cardRect = card.getBoundingClientRect();
+    const relX = ((clientX - cardRect.left) / cardRect.width) * 100;
+    const relY = ((clientY - cardRect.top) / cardRect.height) * 100;
+    card.style.setProperty('--mx', `${relX}%`);
+    card.style.setProperty('--my', `${relY}%`);
+
+    const normX = (clientX / winW - 0.5) * 2;
+    const normY = (clientY / winH - 0.5) * 2;
+    card.style.transform = `rotateY(${normX * 6}deg) rotateX(${-normY * 6}deg)`;
+
+    if (bgScene) {
+      bgScene.style.transform = `translate(${-normX * 14}px, ${-normY * 14}px) scale(1.05)`;
+    }
+  }
 });
 
-document.addEventListener('mouseleave', () => {
-  pupil.style.transform = `translate(0px, 0px)`;
-  card.style.transform = `rotateY(0deg) rotateX(0deg)`;
-});
-
-// 3. Эффект печатной машинки
 const phrases = [
-  "1tap HvH CS:GO • OSINT & Open-Source Intelligence",
-  "Поиск информации по открытым источникам • OSINT",
-  "HvH legacy / custom lua & anti-aim configs"
+  "1tap HvH CS:GO // OSINT Intelligence",
+  "Поиск данных по открытым источникам",
+  "Custom Lua • Anti-Aim • Open-Source Recon"
 ];
 const typeEl = document.getElementById('typewriter');
 let pIndex = 0;
@@ -55,6 +130,7 @@ let cIndex = 0;
 let isDeleting = false;
 
 function typeLoop() {
+  if (!typeEl) return;
   const current = phrases[pIndex];
   if (isDeleting) {
     typeEl.textContent = current.substring(0, cIndex - 1);
@@ -64,23 +140,22 @@ function typeLoop() {
     cIndex++;
   }
 
-  let speed = isDeleting ? 30 : 55;
+  let speed = isDeleting ? 28 : 52;
   if (!isDeleting && cIndex === current.length) {
     speed = 2200;
     isDeleting = true;
   } else if (isDeleting && cIndex === 0) {
     isDeleting = false;
     pIndex = (pIndex + 1) % phrases.length;
-    speed = 400;
+    speed = 350;
   }
   setTimeout(typeLoop, speed);
 }
 typeLoop();
 
-// 4. Анимация частиц на фоне
 const canvas = document.getElementById('particles');
 const ctx = canvas.getContext('2d');
-let particles = [];
+const bgParticles = [];
 
 function resizeCanvas() {
   canvas.width = window.innerWidth;
@@ -89,20 +164,21 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-for (let i = 0; i < 45; i++) {
-  particles.push({
+for (let i = 0; i < 55; i++) {
+  bgParticles.push({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
-    r: Math.random() * 1.8 + 0.5,
-    vx: (Math.random() - 0.5) * 0.4,
-    vy: -Math.random() * 0.6 - 0.15,
-    alpha: Math.random() * 0.7 + 0.2
+    r: Math.random() * 1.7 + 0.4,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: -Math.random() * 0.65 - 0.15,
+    alpha: Math.random() * 0.65 + 0.15
   });
 }
 
-function animateParticles() {
+function animate() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  particles.forEach(p => {
+
+  bgParticles.forEach((p) => {
     p.x += p.vx;
     p.y += p.vy;
     if (p.y < 0) {
@@ -115,19 +191,36 @@ function animateParticles() {
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
-    ctx.shadowBlur = 6;
+    ctx.shadowBlur = 8;
     ctx.shadowColor = '#ffffff';
     ctx.fill();
   });
-  requestAnimationFrame(animateParticles);
-}
-animateParticles();
 
-// 5. Уведомление при копировании
+  for (let i = trailParticles.length - 1; i >= 0; i--) {
+    const t = trailParticles[i];
+    t.x += t.vx;
+    t.y += t.vy;
+    t.alpha -= 0.03;
+    if (t.alpha <= 0) {
+      trailParticles.splice(i, 1);
+      continue;
+    }
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, ${t.alpha})`;
+    ctx.fill();
+  }
+
+  requestAnimationFrame(animate);
+}
+animate();
+
 function copyText(text, message) {
   navigator.clipboard.writeText(text);
   const toast = document.getElementById('toast');
-  toast.textContent = message;
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2000);
+  if (toast) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
 }
